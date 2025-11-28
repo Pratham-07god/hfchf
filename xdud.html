@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Awareness Portal</title>
+  <!-- Load Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Internal Stylesheet (from style.css) -->
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at 20% 30%, #00bcd4, transparent 40%),
+                  radial-gradient(circle at 80% 70%, #673ab7, transparent 40%),
+                  radial-gradient(circle at 50% 50%, #009688, transparent 50%);
+      background-color: #001f2b;
+      background-blend-mode: screen;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #ffffff;
+    }
+
+    /* HEADER */
+    .main-header {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgb(255, 255, 255);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .school-logo {
+      height: 60px;
+      width: auto;
+      max-width: 100px;
+      object-fit: contain;
+      border-radius: 8px;
+      color: #00eaff;
+    }
+
+    @media (max-width: 600px) {
+      .school-logo {
+        height: 45px;
+        max-width: 80px;
+      }
+    }
+
+    .portal-title {
+      color: #fff;
+      font-weight: 700;
+      font-size: 2rem;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    /* SIDEBAR */
+    #sidebar {
+      width: 260px;
+      min-height: calc(100vh - 80px);
+      backdrop-filter: blur(12px);
+    }
+
+    .glass-sidebar {
+      background: rgba(0, 0, 0, 0.45);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 2px 0 15px rgba(0,0,0,0.3);
+    }
+
+    .glass-sidebar .nav-link {
+      padding: 10px 15px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .glass-sidebar .nav-link:hover,
+    .glass-sidebar .nav-link.active {
+      background: rgba(0, 188, 212, 0.4);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* MAIN CONTENT */
+    #content {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-y: auto;
+      padding: 20px; 
+    }
+
+    /* ✅ GLASS CARD – transparent like background */
+    .glass-card {
+      background: rgba(0, 0, 0, 0.18);     /* subtle dark glass */
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 16px;
+      color: #ffffff;
+      max-width: 1100px;
+      width: 100%;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .tip-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 12px;
+      color: #ffffff;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .tip-card:hover {
+      background: rgba(0, 188, 212, 0.3);
+      transform: translateY(-5px);
+    }
+
+    h2 {
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgb(255, 255, 255);
+      border-radius: 3px;
+    }
+
+    /* === QUIZ STYLES === */
+    .quiz-container {
+      background: rgba(16, 24, 32, 0.9);
+      border: 2px solid #0ef;
+      border-radius: 16px;
+      padding: 30px;
+      color: #fff;
+      text-align: left;
+      box-shadow: 0 0 25px rgba(0, 238, 255, 0.25);
+      margin-top: 30px;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .quiz-question {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #00eaff;
+      margin-bottom: 20px;
+      border-left: 4px solid #00eaff;
+      padding-left: 15px;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .quiz-options button {
+      display: block;
+      width: 100%;
+      background: #1a1f2b;
+      border: 1px solid #00eaff;
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 1rem;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+      white-space: normal;
+    }
+
+    .quiz-options button:hover {
+      background: #00eaff;
+      color: #000;
+      box-shadow: 0 0 15px rgba(0, 238, 255, 0.6);
+      transform: scale(1.02);
+    }
+
+    .quiz-result {
+      text-align: center;
+      background: rgba(0, 238, 255, 0.05);
+      border: 2px solid #00eaff;
+      border-radius: 12px;
+      padding: 30px 20px;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(0, 238, 255, 0.3);
+    }
+
+    .quiz-result p {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    #restart-quiz {
+      border-color: #00eaff;
+      color: #00eaff;
+      background: transparent;
+      transition: all 0.3s ease;
+    }
+
+    #restart-quiz:hover {
+      background: #00eaff;
+      color: #000;
+      box-shadow: 0 0 12px rgba(0, 238, 255, 0.5);
+    }
+
+    .quiz-options button.correct {
+      background: rgba(0, 255, 0, 0.3) !important;
+      border-color: #0f0;
+    }
+    .quiz-options button.wrong {
+      background: rgba(255, 0, 0, 0.3) !important;
+      border-color: #f00;
+    }
+    
+    /* Video Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .video-item {
+      position: relative;
+      padding-top: 56.25%; /* 16:9 Aspect Ratio */
+      height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #00eaff;
+    }
+
+    .video-item iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Responsive */
+    @media (max-width: 576px) {
+       .glass-card {
+         margin-top: 20px;
+      }
+    }
+
+    /* === CHATBOT STYLES === */
+    .chat-fab {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      background-color: #00eaff;
+      color: #001f2b;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 15px rgba(0, 238, 255, 0.4);
+      cursor: pointer;
+      z-index: 1010;
+      transition: all 0.3s ease;
+    }
+    .chat-fab:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0, 238, 255, 0.6);
+    }
+    .chat-fab svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .chat-window {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      width: 350px;
+      max-width: 90vw;
+      height: 500px;
+      max-height: 70vh;
+      background: #001f2b;
+      border: 2px solid #00eaff;
+      border-radius: 16px;
+      box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+      z-index: 1009;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(20px);
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .chat-window.open {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    .chat-header {
+      background: rgba(0, 238, 255, 0.1);
+      padding: 15px;
+      color: #00eaff;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border-bottom: 1px solid #00eaff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-header .close-chat {
+      cursor: pointer;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .chat-body {
+      flex-grow: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .chat-message {
+      padding: 10px 15px;
+      border-radius: 12px;
+      max-width: 80%;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .chat-message.user {
+      background: #00eaff;
+      color: #001f2b;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-message.model {
+      background: #1a1f2b;
+      color: #fff;
+      border: 1px solid #00eaff;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-message.loading {
+      background: #1a1f2b;
+      color: #fff;
+      border: 1px solid #00eaff;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      font-style: italic;
+    }
+
+    .chat-input {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #00eaff;
+    }
+    .chat-input input {
+      flex-grow: 1;
+      background: #1a1f2b;
+      border: 1px solid #00eaff;
+      border-radius: 8px;
+      color: #fff;
+      padding: 10px;
+      margin-right: 8px;
+    }
+    .chat-input input::placeholder {
+      color: #aaa;
+    }
+    .chat-input button {
+      background: #00eaff;
+      border: none;
+      border-radius: 8px;
+      color: #001f2b;
+      font-weight: bold;
+      padding: 0 15px;
+      cursor: pointer;
+    }
+    
+    @media (max-width: 576px) {
+        .chat-window {
+            width: calc(100vw - 40px);
+            right: 20px;
+            bottom: 80px;
+        }
+        .chat-fab {
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="main-header d-flex align-items-center justify-content-between px-4 py-2">
+    <div class="d-flex align-items-center">
+      <!-- Replaced logo.jpg with an inline SVG icon -->
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="school-logo">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.333 9-6.03 9-11.623 0-1.662-.36-3.26-.998-4.748A11.959 11.959 0 0 1 12 2.714v.022Z" />
+      </svg>
+    </div>
+    <h1 class="portal-title flex-grow-1 text-center">Sanskriti Cyber Security</h1>
+  </header>
+
+  <!-- WRAPPER -->
+  <div class="d-flex" id="wrapper">
+
+    <!-- SIDEBAR -->
+    <div class="glass-sidebar text-white p-3" id="sidebar">
+      <ul class="nav flex-column">
+        <li class="nav-item"><a href="#" class="nav-link text-white active" data-section="safety">Cyber Safety Tips</a></li>
+        <li class="nav-item"><a href="#" class="nav-link text-white" data-section="awareness">Cyber Awareness</a></li>
+        <li class="nav-item"><a href="#" class="nav-link text-white" data-section="digest">Daily Digest</a></li>
+        <li class="nav-item"><a href="#" class="nav-link text-white" data-section="manual">Citizen Manual</a></li>
+        <li class="nav-item"><a href="#" class="nav-link text-white" data-section="quiz">Quiz</a></li>
+        <li class="nav-item"><a href="#" class="nav-link text-white" data-section="videos">Videos</a></li>
+      </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="p-4 flex-grow-1" id="content">
+      <div class="glass-card p-4" id="main-card">    
+        <!-- Default content -->
+        <h2>Cyber Safety Tips</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-4 mt-3">
+          <div class="col">
+            <div class="card tip-card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Use Strong Passwords</h5>
+                <p class="card-text">Create unique, complex passwords and avoid using the same one for multiple accounts.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card tip-card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Enable Two-Factor Authentication</h5>
+                <p class="card-text">Add an extra layer of protection to your accounts with 2FA wherever possible.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card tip-card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Avoid Phishing Scams</h5>
+                <p class="card-text">Never click suspicious links or share personal details via email or messages.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card tip-card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Update Regularly</h5>
+                <p class="card-text">Keep your software, apps, and devices updated to patch security vulnerabilities.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card tip-card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Use Secure Wi-Fi</h5>
+                <p class="card-text">Avoid public Wi-Fi for sensitive transactions. Use VPNs for secure connections.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card tip-card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Backup Your Data</h5>
+                <p class="card-text">Regularly back up important data to prevent loss from attacks or hardware failure.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === CHATBOT UI === -->
+  <div class="chat-fab" id="chat-fab-btn">
+    <!-- Chatbot Icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Z" />
+      <path d="M8.25 10.875a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V10.875Z" />
+      <path d="M10.125 12.375a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V12.375Z" />
+      <path d="M12 10.875a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V10.875Z" />
+      <path d="M13.875 12.375a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V12.375Z" />
+      <path d="M15.75 10.875a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V10.875Z" />
+      <path d="M16.5 13.875a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V13.875Z" />
+      <path d="M11.25 15.375a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V15.375Z" />
+      <path d="M13.125 16.875a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V16.875Z" />
+      <path d="M15 15.375a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V15.375Z" />
+      <path d="M7.5 13.875a.75.75 0 0 0-1.5 0v.001a.75.75 0 0 0 1.5 0V13.875Z" />
+    </svg>
+  </div>
+
+  <div class="chat-window" id="chat-window">
+    <div class="chat-header">
+      <span>CyberPal AI</span>
+      <span class="close-chat" id="close-chat-btn">&times;</span>
+    </div>
+    <div class="chat-body" id="chat-body">
+      <div class="chat-message model">
+        Hi! I'm CyberPal. Ask me any questions about cyber safety, like "What is phishing?" or "How do I make a strong password?".
+      </div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chat-input-text" placeholder="Ask a safety question...">
+      <button id="chat-send-btn">Send</button>
+    </div>
+  </div>
+
+  <!-- Load Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Internal JavaScript (from script.js) -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const links = document.querySelectorAll("#sidebar .nav-link");
+      const mainCard = document.getElementById("main-card");
+
+      const sections = {
+        safety: `...`,   /* keep your same JS sections here */
+        awareness: `...`,
+        digest: `...`,
+        manual: `
+          <h2>Citizen Manual</h2>
+          <p class="mb-3">
+            Follow this simple flow to stay safe online and know what to do if something goes wrong.
+          </p>
+
+          <div class="container">
+            <div class="card mb-3 p-3 tip-card">
+              <h5>1️⃣ Identify the Source</h5>
+              <p>Is the message, call, or link from a trusted person or official organisation?</p>
+              <p><strong>If YES →</strong> Go to Step 2.</p>
+              <p><strong>If NO / Not sure →</strong> Treat it as suspicious.</p>
+            </div>
+
+            <div class="text-center mb-2"><h2>⬇️</h2></div>
+
+            <div class="card mb-3 p-3 tip-card">
+              <h5>2️⃣ Check for Red Flags</h5>
+              <ul>
+                <li>Spelling mistakes or strange language.</li>
+                <li>Unknown or shortened links.</li>
+                <li>Too good to be true offers (lottery, prizes, cashback, etc.).</li>
+                <li>Urgent messages: “last chance”, “your account will be blocked”.</li>
+              </ul>
+              <p><strong>If ANY appear → STOP, don’t click, don’t share details.</strong></p>
+            </div>
+
+            <div class="text-center mb-2"><h2>⬇️</h2></div>
+
+            <div class="card mb-3 p-3 tip-card">
+              <h5>3️⃣ Verify Through a Safe Channel</h5>
+              <p>
+                Contact the organisation or person using an official number, website, or in person. 
+                Never use the phone number or link given in the suspicious message.
+              </p>
+            </div>
+
+            <div class="text-center mb-2"><h2>⬇️</h2></div>
+
+            <div class="card mb-3 p-3 tip-card">
+              <h5>4️⃣ Take Action</h5>
+              <ul>
+                <li>Report suspicious messages and accounts on apps or to authorities.</li>
+                <li>Block unknown or abusive senders.</li>
+                <li>Change compromised passwords immediately.</li>
+                <li>Enable 2FA on important accounts.</li>
+              </ul>
+            </div>
+
+            <div class="text-center mb-2"><h2>⬇️</h2></div>
+
+            <!-- ✅ changed from bg-light text-dark to tip-card -->
+            <div class="card mb-3 p-3 tip-card">
+              <h5>🏁 If You Become a Victim</h5>
+              <p>
+                Don’t panic. Take screenshots, keep evidence, and report:
+              </p>
+              <ul>
+                <li>📞 National Cybercrime Helpline (India): <strong>1930</strong></li>
+                <li>🌐 Online portal: <strong>cybercrime.gov.in</strong></li>
+                <li>👨‍🏫 Inform a parent, teacher, or trusted adult immediately.</li>
+              </ul>
+              <p>Awareness + quick reporting can save money, accounts, and reputations.</p>
+            </div>
+          </div>
+        `,
+        quiz: `...`,
+        videos: `...`
+      };
+
+      // default content
+      mainCard.innerHTML = sections.safety;
+
+      links.forEach(link => {
+        link.addEventListener("click", e => {
+          e.preventDefault();
+          links.forEach(l => l.classList.remove("active"));
+          link.classList.add("active");
+
+          const section = link.getAttribute("data-section");
+          mainCard.innerHTML = sections[section];
+
+          if (section === "quiz") startQuiz();
+        });
+      });
+
+      /* keep your full quiz + chatbot JS here exactly as you had it */
+    });
+  </script>
+</body>
+</html>
